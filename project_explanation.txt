@@ -1,0 +1,29 @@
+Project Explanation: Resume Screening RAG Pipeline
+
+**What it is**
+This project is a Proof of Concept (POC) for an LLM (Large Language Model) chatbot designed to assist hiring managers in the resume screening process. It serves as a cost-efficient, user-friendly, and highly effective alternative to conventional keyword-based applicant tracking systems (ATS). By leveraging state-of-the-art LLMs, the chatbot can accurately understand and process unstructured, complex natural language data found in both job descriptions and candidate resumes, enabling it to perform high-level screening tasks similarly to a human recruiter.
+
+**How it works (Workflow & Architecture)**
+The system is built on a Retrieval-Augmented Generation (RAG) framework, specifically utilizing an advanced version called RAG Fusion, to provide relevant candidate data to the language model.
+
+1. Data Ingestion: Resumes are processed, chunked, and embedded into a vector database (FAISS). 
+2. Adaptive Query Routing: When a user enters a prompt, a classifier analyzes the intent:
+   - Job Description Input: The system triggers a RAG/RAG Fusion search. It generates 3-4 subquestions based on the complex job description, queries the FAISS vector store, de-duplicates the results, and combines them using Reciprocal Rank Fusion (RRF).
+   - Applicant ID Input: The system bypasses semantic search and directly looks up the candidate's resume from a pandas database.
+   - General Chat: The system bypasses document retrieval entirely and directly generates a conversational response.
+3. Small-to-Big Retrieval: To maximize efficiency without losing context, the semantic search is performed on small text chunks. Once the best chunks are found, the system maps them back to their parent Candidate IDs and retrieves the full text of the top 5 resumes.
+4. Generation: The full resumes are fed to the LLM generator as context. The LLM can then cross-compare candidates, summarize profiles, or make data-driven recommendations.
+5. Conversational Memory: The chatbot retains the last 10 dialogs, allowing users to ask follow-up questions seamlessly.
+
+**Why**
+- Why Resume Screening? Traditional keyword-based screening tools often fail to capture the nuance of human-written documents, sometimes filtering out qualified candidates simply because they missed a specific keyword. LLMs inherently understand complex natural language, making them perfect for interpreting multifaceted candidate experiences and matching them accurately to job requirements.
+- Why RAG/RAG Fusion? Standard LLMs can hallucinate or lack specific internal company knowledge. RAG grounds the LLM by providing it with a reliable external knowledge base (your actual applicant pool). RAG Fusion goes a step further by breaking down complex, ambiguous job descriptions into multiple sub-queries, drastically improving the quality and accuracy of the retrieved resumes compared to standard RAG.
+
+**Technologies Used**
+- LangChain / OpenAI / HuggingFace: Core components used for constructing the LLM agent, defining the RAG pipeline, generating sub-queries, and creating responses.
+- FAISS (faiss_cpu): Used for local vector indexing and fast similarity retrieval of resume chunks.
+- Streamlit: Used to build and deploy the interactive chatbot user interface.
+- Pandas / NumPy: Utilized for data manipulation and tabular data lookups (e.g., retrieving by Applicant ID).
+- Sentence-Transformers: Used to embed the text data into vector representations.
+- PyPDF: Used for extracting text from PDF resumes.
+- dotenv / pydantic: Used for environment variable management and data validation.
